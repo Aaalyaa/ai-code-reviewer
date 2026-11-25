@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Reviewer - Demo AI-Native App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-slate-800 rounded-xl shadow-lg p-6 border border-slate-700">
+        <div class="mb-6">
+            <span class="text-xs font-semibold uppercase tracking-wider bg-indigo-600 text-white px-2.5 py-1 rounded">
+                Demo Webinar AI-Native App 2026
+            </span>
+            <h1 class="text-2xl font-bold mt-2">AI Code Reviewer Mahasiswa TI</h1>
+            <p class="text-slate-400 text-sm">Tempel potongan kodemu di bawah, AI akan memeriksa bug dan memberikan
+                saran perbaikan.</p>
+        </div>
+
+        <textarea id="codeInput" rows="7"
+            class="w-full bg-slate-950 text-emerald-400 font-mono text-sm p-4 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-500"
+            placeholder="Contoh:&#10;for (let i = 0; i <= 5; i--) {&#10;  console.log(i);&#10;}"></textarea>
+
+        <button id="analyzeBtn" onclick="analyzeCode()"
+            class="mt-4 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-4 rounded-lg transition cursor-pointer">
+            Analisis Kode Sekarang
+        </button>
+
+        <!-- Area Hasil -->
+        <div id="resultBox" class="hidden mt-6 bg-slate-900 p-5 rounded-lg border border-slate-700">
+            <h2 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider mb-3">Hasil Analisis AI:</h2>
+            <div id="resultContent" class="text-slate-200 text-sm space-y-2 leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeCode() {
+            const codeInput = document.getElementById('codeInput').value;
+            const btn = document.getElementById('analyzeBtn');
+            const resultBox = document.getElementById('resultBox');
+            const resultContent = document.getElementById('resultContent');
+
+            if (!codeInput.trim()) {
+                alert('Masukkan potongan kode dulu ya!');
+                return;
+            }
+
+            // State Loading
+            btn.disabled = true;
+            btn.innerText = 'Sedang menganalisis dengan OpenRouter / Gemini AI...';
+            resultBox.classList.add('hidden');
+
+            try {
+                const response = await fetch('/api/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ codeInput })
+                });
+
+                const data = await response.json();
+                if (data.error) {
+                    resultContent.innerHTML = `<p class="text-red-400">${data.error}</p>`;
+                } else {
+                    resultContent.innerHTML = data.result;
+                }
+                resultBox.classList.remove('hidden');
+            } catch (err) {
+                alert('Terjadi kesalahan koneksi ke server.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Analisis Kode Sekarang';
+            }
+        }
+    </script>
+</body>
+
+</html>
